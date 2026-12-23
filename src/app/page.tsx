@@ -9,17 +9,15 @@ import { tools, categories } from "@/data/tools";
 
 const validCategories = categories.map(c => c.id);
 
-function HomeContent() {
-  const searchParams = useSearchParams();
+function HomeContent({ categoryParam }: { categoryParam: string | null }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const categoryParam = searchParams.get("category");
   const selectedCategory: string =
     categoryParam && validCategories.includes(categoryParam) ? categoryParam : "all";
 
   const setSelectedCategory = useCallback((category: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (category === "all") {
       params.delete("category");
     } else {
@@ -27,7 +25,7 @@ function HomeContent() {
     }
     const query = params.toString();
     router.push(query ? `?${query}` : "/", { scroll: false });
-  }, [searchParams, router]);
+  }, [router]);
 
   const filteredTools = useMemo(() => {
     return tools.filter((tool) => {
@@ -56,7 +54,7 @@ function HomeContent() {
   }, []);
 
   const activeCategoryLabel = selectedCategory === "all"
-    ? "All Tools"
+    ? "LUKSO Ecosystem Tools"
     : categories.find((c) => c.id === selectedCategory)?.label || "All Tools";
 
   return (
@@ -82,11 +80,11 @@ function HomeContent() {
           {/* Main Content */}
           <div className="flex-1 min-w-0">
             {/* Results header */}
-            <div className="mb-4 sm:mb-6 flex items-center justify-between">
+            <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3">
               <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-gray-100">
                 {activeCategoryLabel}
               </h1>
-              <span className="text-sm text-gray-500 dark:text-gray-400">
+              <span className="shrink-0 text-sm text-gray-500 dark:text-gray-400">
                 {filteredTools.length} tool{filteredTools.length !== 1 ? "s" : ""}
               </span>
             </div>
@@ -147,10 +145,16 @@ function HomeContent() {
   );
 }
 
+function DirectoryFromUrl() {
+  const searchParams = useSearchParams();
+  return <HomeContent categoryParam={searchParams.get("category")} />;
+}
+
 export default function Home() {
+  // The static export has no query string. Include every tool until the URL is available.
   return (
-    <Suspense>
-      <HomeContent />
+    <Suspense fallback={<HomeContent categoryParam={null} />}>
+      <DirectoryFromUrl />
     </Suspense>
   );
 }
